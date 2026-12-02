@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ service }}: notes</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+    form.new { display: grid; gap: .5rem; margin-bottom: 1.5rem; }
+    .error { color: #b00020; }
+    li { margin: .5rem 0; }
+    li form { display: inline; }
+  </style>
+</head>
+<body>
+  <h1>{{ service }}</h1>
+  {% if error %}<p class="error" role="alert" data-testid="error">{{ error }}</p>{% endif %}
+  <form class="new" method="post" action="/ui/notes" data-testid="new-note">
+    {% csrf_token %}
+    <label>Title <input name="title" data-testid="title" maxlength="200" required></label>
+    <label>Body <textarea name="body" data-testid="body" rows="3"></textarea></label>
+    <button type="submit" data-testid="add">Add note</button>
+  </form>
+  <h2>Notes</h2>
+  <ul data-testid="notes">
+    {% for note in notes %}
+    <li data-testid="note">
+      <strong data-testid="note-title">{{ note.title }}</strong>
+      <form method="post" action="/ui/notes/{{ note.id }}/archive">
+        {% csrf_token %}
+        <button type="submit" data-testid="archive">Archive</button>
+      </form>
+    </li>
+    {% empty %}
+    <li data-testid="empty">No notes yet.</li>
+    {% endfor %}
+  </ul>
+</body>
+</html>

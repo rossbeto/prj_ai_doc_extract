@@ -1,0 +1,87 @@
+# Local stack (APP_ENV=local), bound to 127.0.0.1 only. `make up` / `make down`.
+# APP_PORT / DB_PORT_HOST / REDIS_PORT_HOST set to an empty value give ephemeral host ports (used by `make smoke`).
+name: prj-ai-doc-extract
+
+x-hardening: &hardening
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+
+x-app: &app
+  image: ${IMAGE:-prj-ai-doc-extract:local}
+  extra_hosts: ["host.docker.internal:host-gateway"]  # LLM_PROVIDER=local: the model server on the host
+  environment:
+    APP_ENV: local
+    LOG_FORMAT: json
+    DB_HOST: db
+    DB_PORT: "5432"
+    LLM_LOCAL_BASE_URL: http://host.docker.internal:11434
+    ALLOWED_HOSTS: 127.0.0.1,localhost
+    REDIS_HOST: redis
+    REDIS_PORT: "6379"
+  mem_limit: 384m
+  <<: *hardening
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: prj_ai_doc_extract
+      POSTGRES_USER: prj_ai_doc_extract
+      # Local only, bound to 127.0.0.1: no password to keep out of the repository.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports: ["127.0.0.1:${DB_PORT_HOST-12532}:5432"]
+    volumes: [db-data:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U prj_ai_doc_extract -d prj_ai_doc_extract"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    mem_limit: 256m
+
+  redis:
+    image: redis:8
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports: ["127.0.0.1:${REDIS_PORT_HOST-12579}:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    mem_limit: 128m
+
+  migrate:
+    <<: *app
+    command: ["python", "-m", "prj_ai_doc_extract.manage", "migrate", "--noinput"]
+    depends_on:
+      db: {condition: service_healthy}
+    restart: "no"
+
+  web:
+    <<: *app
+    build:
+      context: .
+      args: {VERSION: "${VERSION:-dev}"}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    ports: ["127.0.0.1:${APP_PORT-12500}:8000"]
+
+  worker:
+    <<: *app
+    command: ["celery", "-A", "prj_ai_doc_extract.celery:app", "worker", "--loglevel", "INFO", "--concurrency", "2", "--without-gossip", "--without-mingle"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck: {disable: true}
+
+  beat:
+    <<: *app
+    command: ["celery", "-A", "prj_ai_doc_extract.celery:app", "beat", "--loglevel", "INFO", "--schedule", "/tmp/celerybeat-schedule"]
+    depends_on:
+      redis: {condition: service_healthy}
+    healthcheck: {disable: true}
+
+volumes:
+  db-data:

@@ -1,0 +1,168 @@
+[project]
+name = "prj-ai-doc-extract"
+version = "0.1.0"
+description = "Prj AI Doc Extract: generated from the skeletons catalog"
+readme = "README.md"
+requires-python = ">=3.13"
+license = "MIT"
+authors = [{ name = "Lam" }]
+dependencies = [
+  "anthropic>=2.14",
+  "django>=6.1",
+  "django-ninja>=1.8",
+  "django-stubs-ext>=6.1",  # ModelAdmin[Model] etc. at runtime (settings/base.py)
+  "psycopg[binary]>=3.3",
+  "httpx2>=2.16",  # the SDK's HTTP client; the replay transport plugs into it
+  "pydantic>=2.14",
+  "pypdf>=7.2",  # PDF text for the local provider (local servers take no PDF document blocks)
+  "pydantic-settings>=2.16",
+  "structlog>=26.1",
+  "uvicorn[standard]>=0.54",
+  "whitenoise>=6.12",
+  "celery[redis]>=5.7",
+]
+
+[dependency-groups]
+dev = [
+  "basedpyright>=1.40",
+  "commitizen>=4.20",
+  "deptry>=0.25",
+  "django-stubs[compatible-mypy]>=6.1",
+  "hypothesis>=6.170",
+  "import-linter>=2.17",
+  "mkdocs-material>=9.8",
+  "mypy>=2.4",
+  "pip-audit>=2.10",
+  "pre-commit>=4.7",
+  "pytest>=9.2",
+  "pytest-cov>=7.1",
+  "pytest-django>=4.14",
+  "ruff>=0.17",
+  "testcontainers[postgres,redis]>=4.15",
+  "celery-types>=0.26",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/prj_ai_doc_extract"]
+
+# Architecture rules (masterplan §3.2). tests/architecture proves each one fires.
+[tool.importlinter]
+root_package = "prj_ai_doc_extract"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "jobs: entry points > services > ports/registry > domain"
+type = "layers"
+layers = [
+  "prj_ai_doc_extract.jobs.api | prj_ai_doc_extract.jobs.admin | prj_ai_doc_extract.jobs.management",
+  "prj_ai_doc_extract.jobs.executors : prj_ai_doc_extract.jobs.tasks",
+  "prj_ai_doc_extract.jobs.services",
+  "prj_ai_doc_extract.jobs.models | prj_ai_doc_extract.jobs.ports | prj_ai_doc_extract.jobs.registry",
+  "prj_ai_doc_extract.jobs.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "notes: entry points > services > models > domain"
+type = "layers"
+layers = [
+  "prj_ai_doc_extract.notes.api | prj_ai_doc_extract.notes.views | prj_ai_doc_extract.notes.admin | prj_ai_doc_extract.notes.apps",
+  "prj_ai_doc_extract.notes.jobs",
+  "prj_ai_doc_extract.notes.services",
+  "prj_ai_doc_extract.notes.models",
+  "prj_ai_doc_extract.notes.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "extraction rules and schema are pure"
+type = "forbidden"
+source_modules = ["prj_ai_doc_extract.extraction.rules", "prj_ai_doc_extract.extraction.schema"]
+forbidden_modules = ["django", "anthropic", "ninja"]
+
+[[tool.importlinter.contracts]]
+name = "the jobs module knows no feature"
+type = "forbidden"
+source_modules = ["prj_ai_doc_extract.jobs"]
+forbidden_modules = ["prj_ai_doc_extract.notes", "prj_ai_doc_extract.core", "prj_ai_doc_extract.extraction"]
+
+[[tool.importlinter.contracts]]
+name = "domain modules are framework-free"
+type = "forbidden"
+source_modules = ["prj_ai_doc_extract.jobs.domain", "prj_ai_doc_extract.notes.domain"]
+forbidden_modules = ["django", "ninja", "pydantic", "structlog", "celery"]
+
+[[tool.importlinter.contracts]]
+name = "services never import an executor adapter"
+type = "forbidden"
+source_modules = ["prj_ai_doc_extract.jobs.services", "prj_ai_doc_extract.notes.services"]
+forbidden_modules = ["prj_ai_doc_extract.jobs.executors", "prj_ai_doc_extract.jobs.tasks", "celery"]
+
+[tool.django-stubs]
+django_settings_module = "prj_ai_doc_extract.settings.test"
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["infra", "src/prj_ai_doc_extract/*/migrations"]  # infra/ is its own project (make -C infra ci)
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "PT", "DTZ", "C4", "PL", "TID", "ARG", "PTH"]
+ignore = ["PLR2004", "E501"]  # the formatter wraps code; long strings and comments are fine
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S603", "PLR0913", "ARG"]
+"scripts/**" = ["S", "PLR", "PTH", "C4"]
+# Django and Ninja pass the request to every view, handler and admin hook, used or not.
+"src/prj_ai_doc_extract/*/{api,views,admin}.py" = ["ARG001", "ARG002"]
+"src/prj_ai_doc_extract/core/api.py" = ["ARG001"]
+
+[tool.ruff.lint.pylint]
+max-args = 8  # keyword-only arguments count too
+
+[tool.ruff.lint.isort]
+known-first-party = ["prj_ai_doc_extract"]
+
+[tool.mypy]
+strict = true
+python_version = "3.14"
+files = ["src", "tests"]
+plugins = ["mypy_django_plugin.main"]
+
+[tool.basedpyright]
+include = ["src", "tests"]
+pythonVersion = "3.14"
+typeCheckingMode = "standard"
+reportMissingTypeStubs = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+markers = ["integration: needs Docker (Testcontainers); run with make test-int"]
+filterwarnings = ["error"]
+DJANGO_SETTINGS_MODULE = "prj_ai_doc_extract.settings.test"
+pythonpath = ["src"]
+
+[tool.coverage.run]
+branch = true
+source = ["prj_ai_doc_extract"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "\\.\\.\\."]
+
+[tool.deptry]
+known_first_party = ["prj_ai_doc_extract"]
+
+[tool.deptry.per_rule_ignores]
+DEP002 = ["psycopg", "uvicorn", "whitenoise"]
+
+[tool.commitizen]
+name = "cz_conventional_commits"
+version_provider = "pep621"
+tag_format = "v$version"
+update_changelog_on_bump = true

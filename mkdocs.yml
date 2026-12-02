@@ -1,0 +1,7 @@
+site_name: "Prj AI Doc Extract"
+site_description: "Prj AI Doc Extract: generated from the skeletons catalog"
+theme:
+  name: material
+nav:
+  - Home: index.md
+markdown_extensions: [admonition, tables, toc]

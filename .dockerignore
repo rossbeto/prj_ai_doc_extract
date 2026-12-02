@@ -1,0 +1,17 @@
+.git
+.venv
+**/__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.hypothesis
+.import_linter_cache
+.coverage
+coverage.xml
+htmlcov
+site
+tests
+!tests/cassettes
+docs
+.env
+infra

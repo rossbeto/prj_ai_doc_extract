@@ -1,0 +1,14 @@
+# Changes here will be overwritten by Copier; never edit this file by hand (use `sk update`).
+_commit: 5e5e0ec
+_src_path: /home/administrator/Documents/code/prj_skeleton
+ai_provider: anthropic
+author: Lam
+description: 'Prj AI Doc Extract: generated from the skeletons catalog'
+job_executor: celery
+licence: MIT
+package_name: prj_ai_doc_extract
+port_base: 12500
+project_name: Prj AI Doc Extract
+project_slug: prj-ai-doc-extract
+python_version: '3.14'
+template: ai-doc-extract

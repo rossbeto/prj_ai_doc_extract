@@ -1,0 +1,11 @@
+[
+  {
+    "method": "POST",
+    "path": "/v1/messages",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": "{\"id\": \"msg_recorded\", \"type\": \"message\", \"role\": \"assistant\", \"model\": \"claude-opus-5-5\", \"content\": [{\"type\": \"text\", \"text\": \"{\\\"vendor\\\": \\\"Acme Oy\\\", \\\"invoice_number\\\": \\\"INV-1042\\\", \\\"issue_date\\\": \\\"2026-11-02\\\", \\\"currency\\\": \\\"EUR\\\", \\\"total\\\": \\\"150.00\\\", \\\"lines\\\": [{\\\"description\\\": \\\"Widgets\\\", \\\"quantity\\\": \\\"3\\\", \\\"unit_price\\\": \\\"50.00\\\"}], \\\"confidence\\\": 0.95}\"}], \"stop_reason\": \"end_turn\", \"stop_sequence\": null, \"usage\": {\"input_tokens\": 2400, \"output_tokens\": 120, \"cache_read_input_tokens\": 0, \"cache_creation_input_tokens\": 0}}"
+  }
+]

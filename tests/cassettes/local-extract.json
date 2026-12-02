@@ -1,0 +1,11 @@
+[
+  {
+    "method": "POST",
+    "path": "/api/chat",
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": "{\"model\": \"qwen3:8b\", \"message\": {\"role\": \"assistant\", \"content\": \"{\\\"vendor\\\": \\\"Acme Oy\\\", \\\"invoice_number\\\": \\\"INV-1042\\\", \\\"issue_date\\\": \\\"2026-01-15\\\", \\\"currency\\\": \\\"EUR\\\", \\\"total\\\": \\\"150\\\", \\\"lines\\\": [{\\\"description\\\": \\\"Widgets\\\", \\\"quantity\\\": \\\"3\\\", \\\"unit_price\\\": \\\"50\\\"}], \\\"confidence\\\": 0.8}\"}, \"done\": true, \"done_reason\": \"stop\", \"prompt_eval_count\": 220, \"eval_count\": 70}"
+  }
+]
