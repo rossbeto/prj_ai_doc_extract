@@ -17,6 +17,7 @@ x-app: &app
     DB_HOST: db
     DB_PORT: "5432"
     LLM_LOCAL_BASE_URL: http://host.docker.internal:11434
+    LLM_MODE: ${LLM_MODE:-recorded}  # `LLM_MODE=live make up` to call the local model instead of the cassette
     ALLOWED_HOSTS: 127.0.0.1,localhost
     REDIS_HOST: redis
     REDIS_PORT: "6379"
