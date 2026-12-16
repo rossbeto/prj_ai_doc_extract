@@ -1,11 +1,7 @@
 # Prj AI Doc Extract
 
-Prj AI Doc Extract: generated from the skeletons catalog
+Extract structured invoice data from a pdf invoice using local LLM model. The project provide an api endpoint for user to upload the file, and run it via a background job.
 
-Generated from the `ai-doc-extract` template (A6) of the skeletons catalog: the catalog's `py-django` service (Job/JobItem,
-Celery) plus an **extraction** app: documents in, validated invoices out, uncertain ones to a person.
-
-> Generated in the catalog's generation pass (2026-11-28) and **not yet verified** by the catalog harness.
 
 ## Extraction
 
