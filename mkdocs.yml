@@ -1,5 +1,5 @@
-site_name: "Prj AI Doc Extract"
-site_description: "Prj AI Doc Extract: generated from the skeletons catalog"
+site_name: "AI Doc Extract"
+site_description: "Extract structured invoice data from a pdf invoice using local LLM model"
 theme:
   name: material
 nav:
